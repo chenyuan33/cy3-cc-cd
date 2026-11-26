@@ -4,7 +4,7 @@ import { Card } from "../../components/card";
 import { Form, FormSelect } from "../../components/form";
 import { SidebarLayout } from "../../components/layout/sidebar";
 import { t, tString } from "../../i18n";
-import { inTicketCategory, inTicketStatus, ticketCategories, ticketStatus, type ticketBasicInfo, type ticketCategoriesType, type ticketStatusType } from "../../../routes/api/ticket";
+import { inTicketCategory, inTicketStatus, ticketCategoriesKey, ticketStatus, type ticketBasicInfo, type ticketCategoriesType, type ticketStatusType } from "../../../routes/api/ticket";
 import { CategoryNotFound, StatusNotFound } from "../error";
 import { setTitle } from "../../utils/setTitle";
 import { Pages } from "../../components/pages";
@@ -50,7 +50,7 @@ export const TicketList = () => {
 		<Form action='/ticket' method='get' alignInput='100px' ref={filterFormRef}>
 			<FormSelect key={'category-' + category} id='category' name='category' label={t('category')} options={[
 				{ value: '', label: t('allCategories'), selected: !category },
-				...(ticketCategories.map(key => ({ value: key, label: t(`ticket.categoryName.${key}`), selected: category === key })))
+				...(ticketCategoriesKey.map(key => ({ value: key, label: t(`ticket.categoryName.${key}`), selected: category === key })))
 			]} onChange={() => filterFormRef.current?.requestSubmit()} />
 			<FormSelect key={'status-' + status} id='status' name='status' label={t('status')} options={[
 				{ value: '', label: t('allStatuses'), selected: !status },
@@ -66,15 +66,23 @@ export const TicketList = () => {
 		</SidebarLayout>;
 	}
 	return <SidebarLayout sidebar={sidebar}>
-		{data.ticket.length ? data.ticket.map(({ id, user, category, status, title, created_at, assignee }) => <Card key={'ticket-item-' + id}>
-			<A href={'/ticket/' + id}>{title}</A><br />
-			{t('ticket.itemDescription', {
-				user: <User user={user} />,
-				category: <A href={`/ticket?category=${category}`}>{t(`ticket.categoryName.${category}`)}</A>,
-				status: <TicketStatus status={status} />,
-				createdAt: <Time time={created_at} />,
-				assignee: assignee ? <User user={assignee} /> : t('none')
-			})}
+		{data.ticket.length ? data.ticket.map(({ id, user, category, status, public: isPublic, title, created_at, assignee }) => <Card key={'ticket-item-' + id} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+			<TicketStatus status={status} iconOnly />
+			<div>
+				<div style={{ display: 'flex', gap: '10px' }}>
+					{isPublic ? null : <i class='fa-solid fa-eye-slash'></i>}
+					<A href={'/ticket/' + id}>{title}</A>
+				</div>
+				<div style={{ display: 'flex', gap: '20px' }}>
+					<User user={user} />
+					<A href={`/ticket?category=${category}`}>{t(`ticket.categoryName.${category}`)}</A>
+					<span><i class='fa-solid fa-clock'></i><Time time={created_at} /></span>
+					{assignee ? <span style={{ display: 'inline-flex', gap: '10px' }}>
+						{t('ticket.assignee')}
+						<User user={assignee} />
+					</span> : null}
+				</div>
+			</div>
 		</Card>) : <Card style={{ display: 'flex', 'justify-content': 'center' }}><h2>{t('nothing')}</h2></Card>}
 		<Pages currentPage={page} totalPage={Math.ceil(data.total / perPage)} />
 	</SidebarLayout>;

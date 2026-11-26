@@ -10,16 +10,24 @@ export type ticketStatusType = (typeof ticketStatus)[number];
 export const inTicketStatus = (status: string): status is ticketStatusType => {
 	return (ticketStatus as readonly string[]).includes(status);
 };
-export const ticketCategories = ['suggestion', 'bugReport', 'userReport', 'checkinAdd', 'other'] as const;
-export type ticketCategoriesType = (typeof ticketCategories)[number];
+export const ticketCategoriesKey = ['suggestion', 'bugReport', 'userReport', 'checkinAdd', 'other'] as const;
+export type ticketCategoriesType = (typeof ticketCategoriesKey)[number];
+export const ticketCategories: Record<ticketCategoriesType, { defaultPublic: boolean }> = {
+	suggestion: { defaultPublic: true },
+	bugReport: { defaultPublic: true },
+	userReport: { defaultPublic: false },
+	checkinAdd: { defaultPublic: true },
+	other: { defaultPublic: true }
+};
 export const inTicketCategory = (category: string): category is ticketCategoriesType => {
-	return ticketCategories.includes(category as any);
+	return ticketCategoriesKey.includes(category as any);
 }
 export type ticketBasicInfo = {
 	id: number,
 	user: userInfo,
 	category: ticketCategoriesType,
 	status: ticketStatusType,
+	public: 0 | 1,
 	title: string,
 	created_at: string,
 	assignee: userInfo | null
@@ -36,7 +44,7 @@ export type ticketReplyInfo = {
 };
 const app = new Hono<AppEnv>();
 app.get('/list', async c => {
-	const { category, status, page: page_, perpage } = c.get('reqBody');
+	const { category, status, page: page_, perpage } = c.get('reqBody'), currentUser = c.get('currentUser');
 	if (category && !inTicketCategory(category)) {
 		return categoryNotFound(c);
 	}
@@ -48,7 +56,7 @@ app.get('/list', async c => {
 	return c.json({
 		ticket: (await c.env.db.prepare(`
 			SELECT
-				t.id, t.category, t.status, t.title, t.created_at,
+				t.id, t.category, t.status, t.public, t.title, t.created_at,
 				json_object (
 					${userInfoDatas.map(schema => `'${schema}', u.${schema}`)}
 				) AS user,
@@ -61,14 +69,14 @@ app.get('/list', async c => {
 			FROM ticket t
 			JOIN users u ON t.uid = u.id
 			LEFT JOIN users au ON t.assignee_uid = au.id
-			${category || status ? 'WHERE' : ''}
-			${category ? 't.category = ?' : ''}
-			${category && status ? 'AND' : ''}
-			${status ? 't.status = ?' : ''}
+			WHERE
+				(t.uid = ? OR t.public = 1 OR ? = 1)
+				${category ? 'AND t.category = ?' : ''}
+				${status ? 'AND t.status = ?' : ''}
 			ORDER BY t.created_at DESC
 			LIMIT ?
 			OFFSET ?
-		`).bind(...(category ? [category] : []), ...(status ? [status] : []), perPage, perPage * (page - 1)).all<{ user: string, assignee: string | null, [attr: string]: unknown }>()).results.map(({ user, assignee, ...attr }) => ({ user: JSON.parse(user), assignee: assignee ? JSON.parse(assignee) : null, ...attr })),
+		`).bind(currentUser?.id ?? 0, (currentUser?.permission ?? 0) & permissionAdmin ? 1 : 0, ...(category ? [category] : []), ...(status ? [status] : []), perPage, perPage * (page - 1)).all<{ user: string, assignee: string | null, [attr: string]: unknown }>()).results.map(({ user, assignee, ...attr }) => ({ user: JSON.parse(user), assignee: assignee ? JSON.parse(assignee) : null, ...attr })),
 		total: (await c.env.db.prepare(`SELECT COUNT(*) as total FROM ticket ${category || status ? 'WHERE' : ''} ${category ? 'category = ?' : ''} ${category && status ? 'AND' : ''} ${status ? 'status = ?' : ''}`).bind(...(category ? [category] : []), ...(status ? [status] : [])).first())?.total
 	});
 });
@@ -78,7 +86,7 @@ app.get('/detail/:id{\\d+}', async c => {
 	const perPage = Math.max(1, Math.min(parseInt(perpage || '20') || 20, 20));
 	const info = await c.env.db.prepare(`
 		SELECT
-			t.id, t.category, t.status, t.title, t.content, t.created_at,
+			t.id, t.category, t.status, t.public, t.title, t.content, t.created_at,
 			json_object (
 				${userInfoDatas.map(key => `'${key}', u.${key}`)}
 			) AS user,
@@ -91,8 +99,8 @@ app.get('/detail/:id{\\d+}', async c => {
 		FROM ticket t
 		JOIN users u ON t.uid = u.id
 		LEFT JOIN users au ON t.assignee_uid = au.id
-		WHERE t.id = ?`).bind(id).first<{ id: number, category: string, status: string, title: string, content: string, created_at: string, user: string, assignee: string }>();
-	if (!info) {
+		WHERE t.id = ?`).bind(id).first<{ id: number, category: string, status: string, public: 0 | 1, title: string, content: string, created_at: string, user: string, assignee: string }>();
+	if (!info || !info.public && (!currentUser || !((currentUser.permission & permissionAdmin) || currentUser.id === JSON.parse(info.user).id))) {
 		return c.json({ exists: false });
 	}
 	return c.json({
@@ -197,14 +205,29 @@ app.post('/post', async c => {
     if (!content) {
         return contentRequired(c);
     }
-    if (!(ticketCategories as readonly string[]).includes(category)) {
+    if (!(ticketCategoriesKey as readonly string[]).includes(category)) {
         return categoryNotFound(c);
     }
-    const { id } = await c.env.db.prepare('INSERT INTO ticket (uid, category, title, content) VALUES (?, ?, ?, ?) RETURNING id')
-        .bind(currentUser.id, category, title, content).first<{ id: number }>() ?? { id: null };
+    const { id } = await c.env.db.prepare('INSERT INTO ticket (uid, category, public, title, content) VALUES (?, ?, ?, ?) RETURNING id')
+        .bind(currentUser.id, category, ticketCategories[category as ticketCategoriesType].defaultPublic ? 1 : 0, title, content).first<{ id: number }>() ?? { id: null };
 	await c.env.db.prepare('INSERT INTO ticket_fts (rowid, category, status, title, segmented_title) VALUES (?, ?, \'new\', ?, ?)').bind(id, category, title, segmenter(locale, title)).run();
     await processAt(c, content, '/ticket/' + id);
     return c.json({ success: true, id });
+});
+app.put('/:id{\\d+}/public/:public{0|1}', async c => {
+	const currentUser = c.get('currentUser'), id = parseInt(c.req.param('id')), isPublic = !!parseInt(c.req.param('public'));
+	if (!currentUser) {
+		return loginRequired(c);
+	}
+    const ticket = await c.env.db.prepare('SELECT uid FROM ticket WHERE id = ?').bind(id).first();
+    if (!ticket) {
+        return notFound(c);
+    }
+    if (currentUser.id !== 1 && (isPublic || currentUser.id !== ticket.uid)) {
+        return accessDenied(c);
+    }
+	await c.env.db.prepare('UPDATE ticket SET public = ? WHERE id = ?').bind(isPublic ? 1 : 0, id).run();
+	return c.json({ success: true });
 });
 app.post('/edit', async c => {
     const currentUser = c.get('currentUser'), locale = c.get('language'), { ticket_id, title, content } = c.get('reqBody');

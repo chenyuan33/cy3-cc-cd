@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "hono/jsx";
 import { ticketStatus, type ticketInfo, type ticketReplyInfo } from "../../../routes/api/ticket";
 import { NotFound } from "../error";
 import { subscribeUrlChange } from "../../utils/urlSearch";
-import { DeleteButton, ReplyButton } from "../../components/button";
+import { DeleteButton, DeleteLink, FetchButton, ReplyButton, ReplyLink } from "../../components/button";
 import { User } from "../../components/user";
 import { A } from "../../components/a";
 import { Time } from "../../components/time";
@@ -18,6 +18,8 @@ import { toast } from "../../components/toast";
 import { Pages } from "../../components/pages";
 import { TicketStatus } from "../../components/ticketStatus";
 import { replaceSelectionMdEditor } from "../../components/md/editor";
+import { SidebarLayout } from "../../components/layout/sidebar";
+import { InfoList } from "../../components/infoList";
 
 export const TicketDetail = () => {
 	const [search, setSearch] = useState(location.search);
@@ -48,12 +50,9 @@ export const TicketDetail = () => {
 		return () => cancelled = true;
 	}, [id, page]);
 	const replyingBlockquoteRef = useRef<HTMLElement>(null);
-	const [replyingDescription, setReplyingDescription] = useState<string | null>(null);
 	const [replyingContent, setReplyingContent] = useState<string | null>(null);
-	const ticketDescriptionRef = useRef<HTMLElement>(null);
 	const ticketContentRef = useRef<HTMLElement>(null);
 	const ticketEditRef = useRef<HTMLFormElement>(null);
-	const repliesDescriptionRef = useRef(new Map<string, HTMLElement>());
 	const repliesContentRef = useRef(new Map<string, HTMLElement>());
 	const repliesEditRef = useRef(new Map<string, HTMLElement>());
 	const replyFormParentIdRef = useRef<HTMLInputElement>(null);
@@ -65,16 +64,27 @@ export const TicketDetail = () => {
 		return <NotFound />;
 	}
 	setTitle(data.info.title + ' - ' + tString(`ticket.categoryName.${data.info.category}`) + ' - ' + tString('ticket.name'));
-	return <>
+	return <SidebarLayout sidebar={<Card>
+		<InfoList items={[
+			{ label: t('creator'), value: <User user={data.info.user} /> },
+			{ label: t('status'), value: <TicketStatus status={data.info.status} /> },
+			{ label: t('category'), value: <A href={'/ticket?category=' + data.info.category}>{t(`ticket.categoryName.${data.info.category}`)}</A> },
+			{ label: t('public'), value: t(data.info.public ? 'yes' : 'no') },
+			{ label: t('createdAt'), value: <Time time={data.info.created_at} /> },
+			{ label: t('ticket.assignee'), value: data.info.assignee ? <User user={data.info.assignee} /> : t('none') }
+		]} />
+		{currentUser?.id === 1 || data.info.public && currentUser?.id === data.info.user.id ? <FetchButton href={`/api/ticket/${id}/public/${data.info.public ? 0 : 1}`} method='put' text={t(data.info.public ? 'setPrivate' : 'setPublic')} onSuccess={() => {
+			toast(t('operationSuccessful'), 'success');
+			loadData();
+		}} /> : null}
+	</Card>}>
 		<Card>
 			<div style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', gap: '10px' }}>
 				<ReplyButton onClick={() => {
 					if (replyingBlockquoteRef.current
-						&& ticketDescriptionRef.current
 						&& ticketContentRef.current
 						&& replyFormParentIdRef.current) {
 						replyingBlockquoteRef.current.dataset.vis = '1';
-						setReplyingDescription(ticketDescriptionRef.current.innerHTML);
 						setReplyingContent(ticketContentRef.current.innerHTML);
 						replyFormParentIdRef.current.value = '0';
 					}
@@ -88,13 +98,6 @@ export const TicketDetail = () => {
 				</>}
 			</div>
 			<h1>{data.info.title}</h1>
-			<p class='description' ref={ticketDescriptionRef}>{t('ticket.itemDescription', {
-				user: <User user={data.info.user} />,
-				status: <TicketStatus status={data.info.status} />,
-				category: <A href={'/ticket?category=' + data.info.category}>{t(`ticket.categoryName.${data.info.category}`)}</A>,
-				createdAt: <Time time={data.info.created_at} />,
-				assignee: data.info.assignee ? <User user={data.info.assignee} /> : t('none')
-			})}</p>
 			<div ref={ticketContentRef}><MdRender markdown={data.info.content} /></div>
 			{currentUser && (currentUser.id === 1 || currentUser.id === data.info.user.id) && <Form ref={ticketEditRef} data-vis='-1' method='post' action='/api/ticket/edit' onSuccess={loadData}>
 				<input type='hidden' name='ticket_id' value={id} />
@@ -108,65 +111,66 @@ export const TicketDetail = () => {
 				}}>{t('cancel')}</button>
 			</Form>}
 		</Card>
-		<hr />
 		{data.replies.length ? data.replies.map(({ id, parent, user, content, set_status, set_assignee, created_at }) => <Card key={'ticket-reply-' + id}>
-			<div style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', gap: '10px' }}>
-				<ReplyButton onClick={() => {
-					if (
-						replyingBlockquoteRef.current
-						&& repliesDescriptionRef.current
-						&& repliesContentRef.current
-						&& replyFormParentIdRef.current
-					) {
-						const replyDescription = repliesDescriptionRef.current.get(id.toString());
-						const replyContent = repliesContentRef.current.get(id.toString());
-						if (replyDescription && replyContent) {
-							replyingBlockquoteRef.current.dataset.vis = '1';
-							setReplyingDescription(replyDescription.innerHTML);
-							setReplyingContent(replyContent.innerHTML);
-							replyFormParentIdRef.current.value = id.toString();
-						}
-					}
-				}} />
-				{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
-					<button onClick={() => {
-						if (repliesEditRef.current) {
-							const replyEdit = repliesEditRef.current.get(id.toString());
-							if (replyEdit) {
-								replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
+			<div style={{
+				position: 'relative',
+				top: '-10px',
+				left: '-10px',
+				width: '100%',
+				borderRadius: '10px',
+				display: 'flex',
+				justifyContent: 'space-between',
+				backgroundColor: 'lightgray',
+				padding: '10px'
+			}}>
+				<div style={{ display: 'flex', gap: '10px' }}>
+					<User user={user} />
+					<span>
+						<i class='fa-solid fa-clock'></i>
+						<Time time={created_at} />
+					</span>
+				</div>
+				<div style={{ display: 'flex', gap: '10px' }}>
+					<ReplyLink onClick={() => {
+						if (
+							replyingBlockquoteRef.current
+							&& repliesContentRef.current
+							&& replyFormParentIdRef.current
+						) {
+							const replyContent = repliesContentRef.current.get(id.toString());
+							if (replyContent) {
+								replyingBlockquoteRef.current.dataset.vis = '1';
+								setReplyingContent(replyContent.innerHTML);
+								replyFormParentIdRef.current.value = id.toString();
 							}
 						}
-					}}>{t('edit')}</button>
-					<DeleteButton href='/api/ticket/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
-				</>}
-			</div>
-			<div class='description' ref={(el: HTMLElement | null) => {
-				if (!repliesDescriptionRef.current) {
-					return;
-				}
-				if (el) {
-					repliesDescriptionRef.current.set(id.toString(), el);
-				} else {
-					repliesDescriptionRef.current.delete(id.toString());
-				}
-			}}>
-				<p>{t('ticket.replyItemDescription', {
-					user: <User user={user} />,
-					createdAt: <Time time={created_at} />
-				})}</p>
-				{set_status ? <p>{t('ticket.setStatusTo', { status: <TicketStatus status={set_status} /> })}</p> : null}
-				{set_assignee ? <p>{t('ticket.setAssigneeTo', { assignee: <User user={set_assignee} /> })}</p> : null}
+					}} />
+					{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
+						<a href='javascript:void(0)' onClick={() => {
+							if (repliesEditRef.current) {
+								const replyEdit = repliesEditRef.current.get(id.toString());
+								if (replyEdit) {
+									replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
+								}
+							}
+						}}>{t('edit')}</a>
+						<DeleteLink href='/api/ticket/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
+					</>}
+				</div>
 			</div>
 			{parent && (parent.id === null ? <blockquote>[{t('deleted')}]</blockquote> : <blockquote>
 				{t('reply')}&nbsp;{parent.id ? <A href={'/ticket/reply/' + parent.id}>{t('viewDetail')}</A> : <a href='#'>{t('viewDetail')}</a>}
-				<div class='description'>
-					<p>{t('ticket.replyItemDescription', {
-						user: <User user={parent.user} />,
-						createdAt: <Time time={parent.created_at} />
-					})}</p>
+				<small style={{ color: 'gray' }}>
+					<div style={{ display: 'flex', gap: '10px' }}>
+						<User user={parent.user} />
+						<span>
+							<i class='fa-solid fa-clock'></i>
+							<Time time={parent.created_at} />
+						</span>
+					</div>
 					{parent.set_status ? <p>{t('ticket.setStatusTo', { status: <TicketStatus status={parent.set_status} /> })}</p> : null}
 					{parent.set_assignee ? <p>{t('ticket.setAssigneeTo', { assignee: <User user={parent.set_assignee} /> })}</p> : null}
-				</div>
+				</small>
 				<div><MdRender markdown={parent.content} /></div>
 			</blockquote>)}
 			<div ref={(el: HTMLDivElement | null) => {
@@ -178,7 +182,13 @@ export const TicketDetail = () => {
 				} else {
 					repliesContentRef.current.delete(id.toString());
 				}
-			}}><MdRender markdown={content} /></div>
+			}}>
+				<small style={{ color: 'gray' }}>
+					{set_status ? <p>{t('ticket.setStatusTo', { status: <TicketStatus status={set_status} /> })}</p> : null}
+					{set_assignee ? <p>{t('ticket.setAssigneeTo', { assignee: <User user={set_assignee} /> })}</p> : null}
+				</small>
+				<MdRender markdown={content} />
+			</div>
 			{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <Form data-vis='-1' action='/api/ticket/reply/edit' method='post' onSuccess={loadData} ref={(el: HTMLFormElement | null) => {
 				if (!repliesEditRef.current) {
 					return;
@@ -211,7 +221,6 @@ export const TicketDetail = () => {
 						replyFormParentIdRef.current.value = '';
 					}
 				}}></i>
-				<p class='description' dangerouslySetInnerHTML={{ __html: replyingDescription || '' }} />
 				<div dangerouslySetInnerHTML={{ __html: replyingContent || '' }} />
 			</blockquote>
 			{currentUser && ((currentUser.permission & permissionAdmin) || data.info.assignee && data.info.assignee.id === currentUser.id) ? <div style={{ marginBottom: '10px' }}>
@@ -238,5 +247,5 @@ export const TicketDetail = () => {
 				<ReplyButton />
 			</Form>
 		</Card>
-	</>;
+	</SidebarLayout>;
 };

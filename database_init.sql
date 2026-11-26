@@ -90,6 +90,7 @@ CREATE TABLE IF NOT EXISTS ticket (
     assignee_uid INTEGER,
     category TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'new',
+	public NUMBER NOT NULL,
     title TEXT NOT NULL,
     content TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

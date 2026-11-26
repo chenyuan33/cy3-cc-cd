@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "hono/jsx";
 import type { discussionInfo, discussionReplyInfo } from "../../../routes/api/discussion";
 import { NotFound } from "../error";
 import { subscribeUrlChange } from "../../utils/urlSearch";
-import { DeleteButton, ReplyButton } from "../../components/button";
+import { DeleteButton, DeleteLink, ReplyButton, ReplyLink } from "../../components/button";
 import { User } from "../../components/user";
 import { A } from "../../components/a";
 import { Time } from "../../components/time";
@@ -16,6 +16,8 @@ import { Form, FormInput, FormMdEditor } from "../../components/form";
 import { permissionAdmin } from "../../../settings";
 import { toast } from "../../components/toast";
 import { Pages } from "../../components/pages";
+import { SidebarLayout } from "../../components/layout/sidebar";
+import { InfoList } from "../../components/infoList";
 
 export const DiscussionDetail = () => {
 	const [search, setSearch] = useState(location.search);
@@ -44,12 +46,9 @@ export const DiscussionDetail = () => {
 		return () => cancelled = true;
 	}, [id, page]);
 	const replyingBlockquoteRef = useRef<HTMLElement>(null);
-	const [replyingDescription, setReplyingDescription] = useState<string | null>(null);
 	const [replyingContent, setReplyingContent] = useState<string | null>(null);
-	const discussionDescriptionRef = useRef<HTMLElement>(null);
 	const discussionContentRef = useRef<HTMLElement>(null);
 	const discussionEditRef = useRef<HTMLFormElement>(null);
-	const repliesDescriptionRef = useRef(new Map<string, HTMLElement>());
 	const repliesContentRef = useRef(new Map<string, HTMLElement>());
 	const repliesEditRef = useRef(new Map<string, HTMLElement>());
 	const replyFormParentIdRef = useRef<HTMLInputElement>(null);
@@ -61,16 +60,29 @@ export const DiscussionDetail = () => {
 		return <NotFound />;
 	}
 	setTitle(data.info.title + ' - ' + tString(`discussion.categoryName.${data.info.category}`) + ' - ' + tString('discussion.name'));
-	return <>
+	return <SidebarLayout sidebar={<>
+		<Card><InfoList items={[
+			{ label: t('creator'), value: <User user={data.info.user} /> },
+			{ label: t('category'), value: <A href={'/discussion?category=' + data.info.category}>{t(`discussion.categoryName.${data.info.category}`)}</A> },
+			{ label: t('createdAt'), value: <Time time={data.info.created_at} /> }
+		]} />
+		</Card>
+		{currentUser && (currentUser.permission & permissionAdmin) && <Card><Form action='/api/admin/discussion/set-pin' method='post' alignInput='100px' onSuccess={() => {
+			loadData();
+			toast(t('setPinSuccessfully'), 'success');
+		}}>
+			<input type='hidden' name='discussion_id' value={id} />
+			<FormInput name='pin' label={t('setPin')} type='number' />
+			<button type='submit'>{t('save')}</button>
+		</Form></Card>}
+	</>}>
 		<Card>
 			<div style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', gap: '10px' }}>
 				<ReplyButton onClick={() => {
 					if (replyingBlockquoteRef.current
-						&& discussionDescriptionRef.current
 						&& discussionContentRef.current
 						&& replyFormParentIdRef.current) {
 						replyingBlockquoteRef.current.dataset.vis = '1';
-						setReplyingDescription(discussionDescriptionRef.current.innerHTML);
 						setReplyingContent(discussionContentRef.current.innerHTML);
 						replyFormParentIdRef.current.value = '0';
 					}
@@ -85,11 +97,6 @@ export const DiscussionDetail = () => {
 				</>}
 			</div>
 			<h1>{data.info.pin ? <i class='fa-solid fa-thumbtack' style={{ color: 'gold' }}></i> : <></>}{data.info.title}</h1>
-			<p class='description' ref={discussionDescriptionRef}>{t('discussion.itemDescription', {
-				user: <User user={data.info.user} />,
-				category: <A href={'/discussion?category=' + data.info.category}>{t(`discussion.categoryName.${data.info.category}`)}</A>,
-				createdAt: <Time time={data.info.created_at} />
-			})}</p>
 			<div ref={discussionContentRef}><MdRender markdown={data.info.content} /></div>
 			{currentUser && (currentUser.id === 1 || currentUser.id === data.info.user.id) && <Form ref={discussionEditRef} data-vis='-1' method='post' action='/api/discussion/edit' onSuccess={loadData}>
 				<input type='hidden' name='discussion_id' value={id} />
@@ -103,65 +110,62 @@ export const DiscussionDetail = () => {
 				}}>{t('cancel')}</button>
 			</Form>}
 		</Card>
-		{currentUser && (currentUser.permission & permissionAdmin) && <Card><Form action='/api/admin/discussion/set-pin' method='post' onSuccess={() => {
-			loadData();
-			toast(t('setPinSuccessfully'), 'success');
-		}}>
-			<input type='hidden' name='discussion_id' value={id} />
-			<FormInput name='pin' label={t('setPin')} type='number' />
-			<button type='submit'>{t('save')}</button>
-		</Form></Card>}
-		<hr />
 		{data.replies.length ? data.replies.map(({ id, parent, user, content, created_at }) => <Card key={'discussion-reply-' + id}>
-			<div style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', gap: '10px' }}>
-				<ReplyButton onClick={() => {
-					if (
-						replyingBlockquoteRef.current
-						&& repliesDescriptionRef.current
-						&& repliesContentRef.current
-						&& replyFormParentIdRef.current
-					) {
-						const replyDescription = repliesDescriptionRef.current.get(id.toString());
-						const replyContent = repliesContentRef.current.get(id.toString());
-						if (replyDescription && replyContent) {
-							replyingBlockquoteRef.current.dataset.vis = '1';
-							setReplyingDescription(replyDescription.innerHTML);
-							setReplyingContent(replyContent.innerHTML);
-							replyFormParentIdRef.current.value = id.toString();
-						}
-					}
-				}} />
-				{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
-					<button onClick={() => {
-						if (repliesEditRef.current) {
-							const replyEdit = repliesEditRef.current.get(id.toString());
-							if (replyEdit) {
-								replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
+			<div style={{
+				position: 'relative',
+				top: '-10px',
+				left: '-10px',
+				width: '100%',
+				borderRadius: '10px',
+				display: 'flex',
+				justifyContent: 'space-between',
+				backgroundColor: 'lightgray',
+				padding: '10px'
+			}}>
+				<div style={{ display: 'flex', gap: '10px' }}>
+					<User user={user} />
+					<span>
+						<i class='fa-solid fa-clock'></i>
+						<Time time={created_at} />
+					</span>
+				</div>
+				<div style={{ display: 'flex', gap: '10px' }}>	
+					<ReplyLink onClick={() => {
+						if (
+							replyingBlockquoteRef.current
+							&& repliesContentRef.current
+							&& replyFormParentIdRef.current
+						) {
+							const replyContent = repliesContentRef.current.get(id.toString());
+							if (replyContent) {
+								replyingBlockquoteRef.current.dataset.vis = '1';
+								setReplyingContent(replyContent.innerHTML);
+								replyFormParentIdRef.current.value = id.toString();
 							}
 						}
-					}}>{t('edit')}</button>
-					<DeleteButton href='/api/discussion/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
-				</>}
+					}} />
+					{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
+						<a href='javascript:void(0)' onClick={() => {
+							if (repliesEditRef.current) {
+								const replyEdit = repliesEditRef.current.get(id.toString());
+								if (replyEdit) {
+									replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
+								}
+							}
+						}}>{t('edit')}</a>
+						<DeleteLink href='/api/discussion/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
+					</>}
+				</div>
 			</div>
-			<p class='description' ref={(el: HTMLElement | null) => {
-				if (!repliesDescriptionRef.current) {
-					return;
-				}
-				if (el) {
-					repliesDescriptionRef.current.set(id.toString(), el);
-				} else {
-					repliesDescriptionRef.current.delete(id.toString());
-				}
-			}}>{t('discussion.replyItemDescription', {
-				user: <User user={user} />,
-				createdAt: <Time time={created_at} />
-			})}</p>
 			{parent && (parent.id === null ? <blockquote>[{t('deleted')}]</blockquote> : <blockquote>
 				{t('reply')}&nbsp;{parent.id ? <A href={'/discussion/reply/' + parent.id}>{t('viewDetail')}</A> : <a href='#'>{t('viewDetail')}</a>}
-				<p class='description'>{t('discussion.replyItemDescription', {
-					user: <User user={parent.user} />,
-					createdAt: <Time time={parent.created_at} />
-				})}</p>
+				<p style={{ display: 'flex', gap: '10px' }}>
+					<User user={parent.user} />
+					<span>
+						<i class='fa-solid fa-clock'></i>
+						<Time time={parent.created_at} />
+					</span>
+				</p>
 				<div><MdRender markdown={parent.content} /></div>
 			</blockquote>)}
 			<div ref={(el: HTMLDivElement | null) => {
@@ -206,7 +210,6 @@ export const DiscussionDetail = () => {
 						replyFormParentIdRef.current.value = '';
 					}
 				}}></i>
-				<p class='description' dangerouslySetInnerHTML={{ __html: replyingDescription || '' }} />
 				<div dangerouslySetInnerHTML={{ __html: replyingContent || '' }} />
 			</blockquote>
 			<Form action='/api/discussion/reply' method='post' onSuccess={() => {
@@ -219,5 +222,5 @@ export const DiscussionDetail = () => {
 				<ReplyButton />
 			</Form>
 		</Card>
-	</>;
+	</SidebarLayout>;
 };

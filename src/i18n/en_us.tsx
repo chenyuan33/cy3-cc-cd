@@ -192,9 +192,7 @@ export default {
 			announcement: 'Announcement',
 			general: 'General',
 			academic: 'Academic',
-		},
-		itemDescription: '{user} · {category} · {createdAt}',
-		replyItemDescription: '{user} · {createdAt}'
+		}
 	},
 	ticket: {
 		name: 'Tickets',
@@ -207,7 +205,7 @@ export default {
 			bugReport: 'Bug report',
 			userReport: 'Report user',
 			checkinAdd: 'Add check-in type',
-			other: 'Other'
+			other: 'General Inquiry / Other'
 		},
 		statusName: {
 			new: 'Pending',
@@ -217,8 +215,7 @@ export default {
 			resolved: 'Resolved',
 			closed: 'Closed',
 		},
-		itemDescription: '{user} · {category} · {createdAt} · {status} · Assignee: {assignee}',
-		replyItemDescription: '{user} · {createdAt}',
+		assignee: 'Assignee',
 		setStatusTo: 'Ticket status set to {status}',
 		setAssigneeTo: 'Ticket assignee set to {assignee}',
 		setStatus: 'Set ticket status to',
@@ -427,6 +424,11 @@ export default {
 	time: 'Time',
 	memory: 'Memory',
 	unknown: 'Unknown',
+	public: 'Public',
+	setPublic: 'Go Public',
+	setPrivate: 'Go Private',
+	yes: 'Yes',
+	no: 'No',
 	operationSuccessful: 'Operation successful',
 	deletedSuccessful: 'Deleted successful',
 	appliedSuccessful: 'Applied successful',

@@ -194,9 +194,7 @@ export default {
 			announcement: '公告',
 			general: '灌水',
 			academic: '学术',
-		},
-		itemDescription: '{user} · {category} · {createdAt}',
-		replyItemDescription: '{user} · {createdAt}'
+		}
 	},
 	ticket: {
 		name: '工单',
@@ -209,7 +207,7 @@ export default {
 			bugReport: 'Bug 反馈',
 			userReport: '举报用户',
 			checkinAdd: '添加签到类型',
-			other: '其他',
+			other: '咨询/其他',
 		},
 		statusName: {
 			new: '待处理',
@@ -219,8 +217,7 @@ export default {
 			resolved: '已完成',
 			closed: '已关闭'
 		},
-		itemDescription: '{user} · {category} · {createdAt} · {status} · 处理者：{assignee}',
-		replyItemDescription: '{user} · {createdAt}',
+		assignee: '处理者',
 		setStatusTo: '工单状态已被设为 {status}',
 		setAssigneeTo: '工单处理者已被设为 {assignee}',
 		setStatus: '将工单状态设为',
@@ -429,6 +426,11 @@ export default {
 	time: '时间',
 	memory: '空间',
 	unknown: '未知',
+	public: '公开',
+	setPublic: '设为公开',
+	setPrivate: '设为非公开',
+	yes: '是',
+	no: '否',
 	operationSuccessful: '操作成功',
 	deletedSuccessful: '删除成功',
 	appliedSuccessful: '应用成功',

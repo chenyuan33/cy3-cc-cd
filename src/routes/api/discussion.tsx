@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import type { AppEnv, userInfo } from "../../types";
-import { accessDenied, categoryNotFound, categoryRequired, contentRequired, emailVerifyRequired, errorJson, loginRequired, missingParams, muted, notFound, titleRequired } from "../errorPages";
+import { accessDenied, categoryNotFound, categoryRequired, contentRequired, emailVerifyRequired, loginRequired, missingParams, muted, notFound, titleRequired } from "../errorPages";
 import { enableEmailVerify, permissionAdmin, permissionSpeak } from "../../settings";
 import { processAt } from "../../at";
-import { userInfoDatas, userQuery } from "./user";
+import { userInfoDatas } from "./user";
 
 export const discussionCategories = {
     announcement: (user: userInfo) => user.permission & permissionAdmin,

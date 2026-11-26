@@ -3,7 +3,7 @@ import type { ticketStatusType } from "../../routes/api/ticket";
 import { A } from "./a";
 import { t } from "../i18n";
 
-export const TicketStatus: FC<{ status: ticketStatusType, unlinkable?: boolean }> = ({ status, unlinkable = false }) => {
+export const TicketStatus: FC<{ status: ticketStatusType, unlinkable?: boolean, iconOnly?: boolean }> = ({ status, unlinkable = false, iconOnly = false }) => {
 	const inner = <strong style={{
 		color: {
 			'new': 'light-dark(#0068ad, #66d6ff)',
@@ -22,7 +22,7 @@ export const TicketStatus: FC<{ status: ticketStatusType, unlinkable?: boolean }
 			resolved: 'circle-check',
 			closed: 'circle-xmark'
 		}[status]}></i>
-		{t(`ticket.statusName.${status}`)}
+		{iconOnly ? null : t(`ticket.statusName.${status}`)}
 	</strong>;
 	if (unlinkable) {
 		return inner;

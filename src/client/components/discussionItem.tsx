@@ -9,9 +9,12 @@ import { Time } from "./time";
 export const DiscussionItem: FC<{ discussion: discussionBasicInfo }> = ({ discussion: { id, user, category, title, created_at, pin } }) => <Card>
 	{pin ? <i class='fa-solid fa-thumbtack' style={{ color: 'gold', position: 'absolute', top: '10px', right: '10px' }}></i> : <></>}
 	<A href={'/discussion/' + id}>{title}</A><br />
-	{t('discussion.itemDescription', {
-		user: <User user={user} />,
-		category: <A href={`/discussion?category=${category}`}>{t(`discussion.categoryName.${category}`)}</A>,
-		createdAt: <Time time={created_at} />
-	})}
+	<div style={{ display: 'flex', gap: '20px' }}>
+		<User user={user} />
+		<A href={`/discussion?category=${category}`}>{t(`discussion.categoryName.${category}`)}</A>
+		<span>
+			<i class='fa-solid fa-clock'></i>
+			<Time time={created_at} />
+		</span>
+	</div>
 </Card>;

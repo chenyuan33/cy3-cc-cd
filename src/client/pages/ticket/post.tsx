@@ -6,7 +6,7 @@ import { useCurrentUser, useCurrentUserEmail } from "../../utils/currentUser";
 import { t, tString } from "../../i18n";
 import { setTitle } from "../../utils/setTitle";
 import { EmailVerifyRequired, LoginRequired, Muted } from "../error";
-import { ticketCategories, type ticketCategoriesType, type ticketStatusType } from "../../../routes/api/ticket";
+import { ticketCategoriesKey, type ticketCategoriesType, type ticketStatusType } from "../../../routes/api/ticket";
 import { useRef } from "hono/jsx";
 import { render } from "hono/jsx/dom";
 import { A } from "../../components/a";
@@ -53,7 +53,7 @@ export const TicketPost = () => {
 		<h1>{t('ticket.post.name')}</h1>
 		<Form action='/api/ticket/post' method='post' onSuccess={data => navigate('/ticket/' + data.id)}>
 			<FormSelect id='category' name='category' label={t('category')} options={
-				ticketCategories.map(key => ({ value: key, label: t(`ticket.categoryName.${key as ticketCategoriesType}`), selected: category === key }))
+				ticketCategoriesKey.map(key => ({ value: key, label: t(`ticket.categoryName.${key as ticketCategoriesType}`), selected: category === key }))
 			} onChange={refreshSimilarTicket} />
 			<FormInput id='title' name='title' label={t('title')} required type='text' onInput={refreshSimilarTicket} />
 			<div ref={similarRef}></div>
