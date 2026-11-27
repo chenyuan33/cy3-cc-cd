@@ -4,17 +4,17 @@
 
 /* Global & Basic */
 * {
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+	transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 :root {
-    --is-dark: light-dark(black, white);
+	--is-dark: light-dark(black, white);
 }
 
 body {
-    position: absolute;
-    left: 70px;
-    right: 0;
+	position: absolute;
+	left: 70px;
+	right: 0;
 }
 
 .page-loading {
@@ -54,6 +54,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
 	.page-loading-title,
 	.page-loading-block,
 	.page-loading-line {
@@ -62,14 +63,14 @@ body {
 }
 
 a {
-    color: light-dark(#0066cc, #66b2ff);
-    text-decoration: none;
+	color: light-dark(#0066cc, #66b2ff);
+	text-decoration: none;
 }
 
 a:hover,
 nav a:hover {
-    color: light-dark(#cc0000, #ff6666);
-    text-decoration: underline;
+	color: light-dark(#cc0000, #ff6666);
+	text-decoration: underline;
 }
 
 img {
@@ -77,14 +78,14 @@ img {
 }
 
 hr {
-    position: relative;
-    margin: 20px 0;
-    border: none;
-    border-top: 1px solid light-dark(#e0e0e0, #333333);
+	position: relative;
+	margin: 20px 0;
+	border: none;
+	border-top: 1px solid light-dark(#e0e0e0, #333333);
 }
 
-.hover-display-switcher:hover > .display-on-unhover,
-.hover-display-switcher:not(:hover) > .display-on-hover {
+.hover-display-switcher:hover>.display-on-unhover,
+.hover-display-switcher:not(:hover)>.display-on-hover {
 	display: none;
 }
 
@@ -92,70 +93,86 @@ hr {
 	visibility: hidden;
 	position: absolute;
 }
+
 [data-vis="1"] {
 	visibility: visible;
 	position: relative;
 }
 
+.spinner {
+	animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+	from {
+		transform: rotate(0deg);
+	}
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 /* Navbar */
 nav {
-    width: 40px;
-    transition: width 0.3s ease;
+	width: 40px;
+	transition: width 0.3s ease;
 }
 
 nav:hover {
-    width: 170px;
+	width: 170px;
 }
 
 nav>p {
-    height: 23px;
+	height: 23px;
 }
 
 .sidebarTitle {
-    position: absolute;
-    left: 50px;
-    opacity: 0;
-    transition: opacity 0.5s ease;
+	position: absolute;
+	left: 50px;
+	opacity: 0;
+	transition: opacity 0.5s ease;
 }
 
 nav:hover .sidebarTitle {
-    opacity: 1;
+	opacity: 1;
 }
 
-nav, header {
-    color: light-dark(#333333, #e0e0e0);
+nav,
+header {
+	color: light-dark(#333333, #e0e0e0);
 }
 
 /* Cards */
 textarea {
-    background-color: light-dark(white, #242424);
+	background-color: light-dark(white, #242424);
 }
 
 .card {
-    padding: 10px;
-    margin: 10px 0;
-    border-radius: 10px;
-    background-color: light-dark(#ffffff26, #14141e99);
+	padding: 10px;
+	margin: 10px 0;
+	border-radius: 10px;
+	background-color: light-dark(#ffffff26, #14141e99);
 }
 
 blockquote {
-    margin: 20px 0;
-    padding: 10px 20px;
-    border-left: 5px solid;
-    background-color: light-dark(#f0f0f0, #2a2a2a);
+	margin: 20px 0;
+	padding: 10px 20px;
+	border-left: 5px solid;
+	background-color: light-dark(#f0f0f0, #2a2a2a);
 }
 
 details {
-    margin: 5px;
-    padding: 5px;
-    border: solid;
-    border-radius: 5px;
+	margin: 5px;
+	padding: 5px;
+	border: solid;
+	border-radius: 5px;
 }
 
 details[open]>summary {
-    margin-bottom: 5px;
-    border-bottom-style: dotted;
-    border-radius: 5px;
+	margin-bottom: 5px;
+	border-bottom-style: dotted;
+	border-radius: 5px;
 }
 
 /* Dialogs */
@@ -209,14 +226,14 @@ details[open]>summary {
 
 /* Code Blocks */
 pre {
-    overflow: auto;
+	overflow: auto;
 }
 
 pre,
 code:not(pre code) {
-    padding: 5px;
-    border-radius: 5px;
-    background-color: light-dark(#f0f0f0, #2a2a2a);
+	padding: 5px;
+	border-radius: 5px;
+	background-color: light-dark(#f0f0f0, #2a2a2a);
 }
 
 /* Tables */
@@ -250,28 +267,28 @@ td {
 /* Forms & Interactive */
 button,
 input[type="submit"] {
-    padding: 5px;
-    border: solid 1px;
-    border-radius: 5px;
-    background-color: unset;
+	padding: 5px;
+	border: solid 1px;
+	border-radius: 5px;
+	background-color: unset;
 }
 
 button:hover {
-    cursor: pointer;
+	cursor: pointer;
 }
 
 button:disabled:hover {
-    cursor: not-allowed;
+	cursor: not-allowed;
 }
 
 .dangerousButton {
-    color: white;
-    background-color: red;
-    border-color: light-dark(black, white);
+	color: white;
+	background-color: red;
+	border-color: light-dark(black, white);
 }
 
 .dangerousLink {
-    color: red;
+	color: red;
 }
 
 button,
@@ -279,51 +296,51 @@ select,
 .selector-main,
 .selector-option,
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"]) {
-    padding: 12px 16px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-size: 16px;
-    color: light-dark(#333333, #e0e0e0);
-    background-color: light-dark(#ffffff, #2c2c2c);
-    border: 1px solid light-dark(#e0e0e0, #444444);
+	padding: 12px 16px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	font-size: 16px;
+	color: light-dark(#333333, #e0e0e0);
+	background-color: light-dark(#ffffff, #2c2c2c);
+	border: 1px solid light-dark(#e0e0e0, #444444);
 }
 
 button,
 select,
 .selector-main,
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"]) {
-    border-radius: 8px;
-    outline: none;
-    box-sizing: border-box;
+	border-radius: 8px;
+	outline: none;
+	box-sizing: border-box;
 }
 
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"])::placeholder {
-    color: light-dark(#aaa, #777777);
-    opacity: 1;
+	color: light-dark(#aaa, #777777);
+	opacity: 1;
 }
 
 button:hover,
 select:hover,
 .selector-main:hover,
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"]):hover {
-    border-color: light-dark(#c0c0c0, #555555);
+	border-color: light-dark(#c0c0c0, #555555);
 }
 
 button:focus,
 select:focus,
 .selector-main:focus,
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"]):focus {
-    border-color: #4a90e2;
-    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+	border-color: #4a90e2;
+	box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
 }
 
 button:disabled,
 select:disabled,
 option:disabled,
 input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [type="radio"], [type="range"]):disabled {
-    color: light-dark(#999999, #666666);
-    background-color: light-dark(#f5f5f5, #222222);
-    border-color: light-dark(#dddddd, #333333);
-    cursor: not-allowed;
+	color: light-dark(#999999, #666666);
+	background-color: light-dark(#f5f5f5, #222222);
+	border-color: light-dark(#dddddd, #333333);
+	cursor: not-allowed;
 }
 
 /* Selector */
@@ -351,7 +368,10 @@ input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [t
 /* Frosted Glass */
 
 @container style(--use-frosted-glass: 1) {
-	nav, header, .card {
+
+	nav,
+	header,
+	.card {
 		backdrop-filter: blur(20px) saturate(180%);
 		-webkit-backdrop-filter: blur(20px) saturate(180%);
 		border-right: 1px solid light-dark(#ffffff60, #ffffff14);
@@ -360,7 +380,10 @@ input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [t
 }
 
 @container style(--use-frosted-glass: 0) {
-	nav, header, .card {
+
+	nav,
+	header,
+	.card {
 		background-color: light-dark(#ffffff, #14141e);
 	}
 }

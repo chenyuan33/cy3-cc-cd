@@ -67,7 +67,7 @@ export const UserDetailLayout: FC<PropsWithChildren<{}>> = ({ children }) => {
 				toast(t('operationSuccessful'), 'success');
 				refresh();
 			}}>
-				{doingFollow ? <i class='fa-solid fa-circle'></i> : null}
+				{doingFollow ? <i class='fa-solid fa-spinner spinner'></i> : null}
 				{data.isFollowing ? null : <i class='fa-solid fa-add'></i>}
 				{data.isFollowing
 					? data.isFollower
