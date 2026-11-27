@@ -65,6 +65,8 @@ export default {
 		email: '邮箱',
 		uid: '用户编号',
 		registeredAt: '注册时间',
+		followingCount: '关注数量',
+		followerCount: '粉丝数量'
 	},
 	user: {
 		user: '用户',
@@ -429,6 +431,11 @@ export default {
 	public: '公开',
 	setPublic: '设为公开',
 	setPrivate: '设为非公开',
+	follow: '关注',
+	followBack: '回关',
+	following: '已关注',
+	unfollow: '取消关注',
+	mutualFollow: '互相关注',
 	yes: '是',
 	no: '否',
 	operationSuccessful: '操作成功',

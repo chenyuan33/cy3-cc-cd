@@ -84,14 +84,24 @@ app.get('/logout', c => {
 	c.header('Set-Cookie', 'session=; HttpOnly; Secure; SameSite=strict; Path=/; Max-Age=0');
 	return c.json({ success: true });
 });
-app.get('/detail/:id', async c => {
-	const id = parseInt(c.req.param('id') ?? '');
+app.get('/detail/:id{\\d+}', async c => {
+	const id = parseInt(c.req.param('id') ?? ''), currentUser = c.get('currentUser');
 	if (!id) {
 		return c.json({ result: null });
 	}
-	return c.json({ result: await c.env.db.prepare(`SELECT ${userInfoDatas} FROM users WHERE id = ?`).bind(id).first<userInfo>() });
+	const target = await c.env.db.prepare(`SELECT ${userInfoDatas} FROM users WHERE id = ?`).bind(id).first<userInfo>();
+	if (target) {
+		return c.json({
+			result: target,
+			isFollowing: !!currentUser && !!await c.env.db.prepare('SELECT 1 FROM user_follows WHERE follower = ? AND followee = ?').bind(currentUser.id, id).first(),
+			isFollower: !!currentUser && !!await c.env.db.prepare('SELECT 1 FROM user_follows WHERE follower = ? AND followee = ?').bind(id, currentUser.id).first(),
+			followingCount: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM user_follows WHERE follower = ?').bind(id).first())?.total,
+			followerCount: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM user_follows WHERE followee = ?').bind(id).first())?.total
+		});
+	}
+	return c.json({ result: null });
 });
-app.get('/detail/:id/feed', async c => {
+app.get('/detail/:id{\\d+}/feed', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -105,7 +115,7 @@ app.get('/detail/:id/feed', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM feed WHERE uid = ? AND deleted = 0').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id/discussion', async c => {
+app.get('/detail/:id{\\d+}/discussion', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -129,7 +139,7 @@ app.get('/detail/:id/discussion', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM discussion WHERE uid = ?').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id/theme', async c => {
+app.get('/detail/:id{\\d+}/theme', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -157,7 +167,7 @@ app.get('/detail/:id/theme', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM theme WHERE uid = ?').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id/judgement', async c => {
+app.get('/detail/:id{\\d+}/judgement', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -194,6 +204,16 @@ app.get('/detail/:id/judgement', async c => {
 		}>()).results).map(({ payload, user, operator, ...data }) => ({ payload: JSON.parse(payload), user: JSON.parse(user), operator: JSON.parse(operator), ...data })),
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM judgement WHERE uid = ?').bind(id).first())?.total
 	});
+});
+app.on(['post', 'delete'], '/:id{\\d+}/follow', async c => {
+	const id = parseInt(c.req.param('id')), currentUser = c.get('currentUser'), method = c.req.method.toLowerCase();
+	if (!currentUser) {
+		return loginRequired(c);
+	}
+	await c.env.db.prepare(method === 'post'
+		? 'INSERT INTO user_follows (follower, followee) VALUES (?, ?)'
+		: 'DELETE FROM user_follows WHERE follower = ? AND followee = ?').bind(currentUser.id, id).run();
+	return c.json({ success: true });
 });
 app.post('/settings/username', async c => {
 	const currentUser = c.get('currentUser'), { username, nameColorLight, nameColorDark, tag } = c.get('reqBody');

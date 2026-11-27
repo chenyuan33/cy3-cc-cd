@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS users (
 	tag TEXT,
 	using_theme INTEGER
 );
+CREATE TABLE IF NOT EXISTS user_follows (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	follower INTEGER NOT NULL,
+	followee INTEGER NOT NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS problem (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	uid INTEGER NOT NULL,
@@ -171,6 +177,9 @@ CREATE TABLE IF NOT EXISTS theme (
 	editor TEXT,
 	FOREIGN KEY (uid) REFERENCES users(id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uk_user_follows_follower_followee ON user_follows(follower, followee);
+CREATE INDEX IF NOT EXISTS idx_user_follows_follower ON user_follows(follower, created_at, id);
+CREATE INDEX IF NOT EXISTS idx_user_follows_followee ON user_follows(followee, created_at, id);
 CREATE INDEX IF NOT EXISTS idx_feed_parent ON feed(parent_id);
 CREATE INDEX IF NOT EXISTS idx_notification_uid_read_created_at ON notification(uid, read, created_at);
 CREATE INDEX IF NOT EXISTS idx_record_uid ON record(uid);

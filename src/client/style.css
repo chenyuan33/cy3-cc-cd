@@ -83,6 +83,11 @@ hr {
     border-top: 1px solid light-dark(#e0e0e0, #333333);
 }
 
+.hover-display-switcher:hover > .display-on-unhover,
+.hover-display-switcher:not(:hover) > .display-on-hover {
+	display: none;
+}
+
 [data-vis="-1"] {
 	visibility: hidden;
 	position: absolute;

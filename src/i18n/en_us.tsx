@@ -62,7 +62,9 @@ export default {
 		password: 'Password',
 		email: 'Email',
 		uid: 'User ID',
-		registeredAt: 'Registered at'
+		registeredAt: 'Registered at',
+		followingCount: 'Following Count',
+		followerCount: 'Follower Count'
 	},
 	user: {
 		user: 'User',
@@ -427,6 +429,11 @@ export default {
 	public: 'Public',
 	setPublic: 'Go Public',
 	setPrivate: 'Go Private',
+	follow: 'Follow',
+	followBack: 'Follow Back',
+	following: 'Following',
+	unfollow: 'Unfollow',
+	mutualFollow: 'Mutual Follow',
 	yes: 'Yes',
 	no: 'No',
 	operationSuccessful: 'Operation successful',

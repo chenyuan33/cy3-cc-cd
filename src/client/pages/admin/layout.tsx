@@ -5,6 +5,7 @@ import { setTitle } from "../../utils/setTitle";
 import { t, tString } from "../../i18n";
 import { TabMenu } from "../../components/layout/tabMenu";
 import { permissionAdmin } from "../../../settings";
+import { Card } from "../../components/card";
 
 export const AdminLayout: FC<PropsWithChildren<{}>> = ({ children }) => {
 	const currentUser = useCurrentUser();
@@ -20,5 +21,5 @@ export const AdminLayout: FC<PropsWithChildren<{}>> = ({ children }) => {
 		{ label: t('admin.domainRenew'), href: '/admin/domain-renew' },
 		{ label: t('home.checkIn.name'), href: '/admin/check-in' },
 		{ label: t('admin.ticketQuickReply'), href: '/admin/ticket-quick-reply' }
-	]} title={<h1>{t('admin.name')}</h1>}>{children}</TabMenu>;
+	]} title={<Card><h1>{t('admin.name')}</h1></Card>}>{children}</TabMenu>;
 };
