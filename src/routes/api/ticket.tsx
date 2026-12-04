@@ -208,7 +208,7 @@ app.post('/post', async c => {
     if (!(ticketCategoriesKey as readonly string[]).includes(category)) {
         return categoryNotFound(c);
     }
-    const { id } = await c.env.db.prepare('INSERT INTO ticket (uid, category, public, title, content) VALUES (?, ?, ?, ?) RETURNING id')
+    const { id } = await c.env.db.prepare('INSERT INTO ticket (uid, category, public, title, content) VALUES (?, ?, ?, ?, ?) RETURNING id')
         .bind(currentUser.id, category, ticketCategories[category as ticketCategoriesType].defaultPublic ? 1 : 0, title, content).first<{ id: number }>() ?? { id: null };
 	await c.env.db.prepare('INSERT INTO ticket_fts (rowid, category, status, title, segmented_title) VALUES (?, ?, \'new\', ?, ?)').bind(id, category, title, segmenter(locale, title)).run();
     await processAt(c, content, '/ticket/' + id);

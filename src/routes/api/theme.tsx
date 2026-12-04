@@ -11,7 +11,7 @@ const isPositiveInteger = (numStr: string) => /^\d+$/.test(numStr);
 const isValidSafeUrl = (url: string | undefined) => url && validator.isURL(url, { require_protocol: true, protocols: ['http', 'https'] }) && !/[()"'\s]/.test(url);
 app.get('/list', async c => {
 	const page = Math.max(parseInt(c.get('reqBody').page || '1') || 1, 1);
-	const perPage = Math.min(1, Math.max(parseInt(c.get('reqBody').perPage || '20') || 20, 20));
+	const perPage = Math.max(1, Math.min(parseInt(c.get('reqBody').perPage || '20') || 20, 20));
 	return c.json({
 		results: (await c.env.db.prepare(`
 			SELECT

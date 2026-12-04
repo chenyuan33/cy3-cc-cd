@@ -80,8 +80,7 @@ app.get('/ide-judge', upgradeWebSocket((c: ContextType) => ({ // https://apidoc.
 app.get('/record/:id', upgradeWebSocket((c: ContextType) => ({
 	async onMessage(evt, ws) {
 		try {
-			const currentUser = c.get('currentUser');
-			if (currentUser && typeof evt.data === 'string') {
+			if (typeof evt.data === 'string') {
 				const raw = await c.env.db.prepare(`
 					SELECT
 						r.id, r.created_at, r.status, r.score, r.time_ms, r.detail, r.lang, r.code,

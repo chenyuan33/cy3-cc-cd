@@ -44,9 +44,6 @@ export const RecordList = () => {
 		(async () => setData(await (await fetch(`/api/record?pid=${pid}&uid=${uid}&page=${page}&perPage=${perPage}`)).json()))();
 		return () => cancelled = true;
 	}, [pid, uid]);
-	if (!currentUser) {
-		return <LoginRequired />;
-	}
 	if (!data) {
 		setTitle(tString('loading') + ' - ' + tString('record.list'));
 		return <Card>
