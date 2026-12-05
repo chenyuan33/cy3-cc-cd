@@ -303,6 +303,7 @@ export default {
 		bgcolor: 'Background Color',
 		bgimage: 'Background Image'
 	},
+	adminList: 'Admin List',
 	admin: {
 		name: 'Admin',
 		domainRenew: 'Domain Renew',

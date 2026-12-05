@@ -305,6 +305,7 @@ export default {
 		bgcolor: '背景颜色',
 		bgimage: '背景图片'
 	},
+	adminList: '管理员名单',
 	admin: {
 		name: '管理',
 		domainRenew: '域名续期',

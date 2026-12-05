@@ -159,6 +159,7 @@ const routes = defineRoutes(route => [
 	route('/theme/:id{\\d+}', lazyPage(() => import('./pages/theme/create').then(module => module.ThemeCreate))),
 	route('/chat', lazyPage(() => import('./pages/chat').then(module => module.Chat))),
 	route('/file/:path{.*}', lazyPage(() => import('./pages/file').then(module => module.File))),
+	route('/admin-list', lazyPage(() => import('./pages/adminList').then(module => module.AdminList))),
 	route('/admin/:section{home|domain-renew|check-in|ticket-quick-reply}?', () => <LayoutRoute loadLayout={() => import('./pages/admin/layout').then(module => module.AdminLayout)} resolvePage={location => {
 		switch (location) {
 			case '/admin':
@@ -485,6 +486,10 @@ const Nav: FC<{}> = () => {
 		<p><A href='/theme'>
 			<i class='fa-solid fa-paint-brush'></i>
 			<span class='sidebarTitle'>{t('theme.list')}</span>
+		</A></p>
+		<p><A href='/admin-list'>
+			<i class='fa-solid fa-users-cog'></i>
+			<span class='sidebarTitle'>{t('adminList')}</span>
 		</A></p>
 		<p><A href='javascript:void(0)' onClick={switchLight}>
 			<i class='fa-solid fa-circle-half-stroke' id='lightSwitchIcon'></i>

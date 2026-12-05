@@ -112,6 +112,7 @@ app.get('/judgement', async c => c.json((await c.env.db.prepare(`
 }>()).results.map(({ payload, user, operator, ...data }) => ({ payload: JSON.parse(payload), user: JSON.parse(user), operator: JSON.parse(operator), ...data }))));
 app.route('/file', fileRoutes);
 app.route('/theme', themeRoutes);
+app.get('/admin-list', async c => c.json((await c.env.db.prepare(`SELECT ${userInfoDatas} FROM users WHERE (permission & 4) == 4`).all()).results));
 app.post('/check-in', async c => {
     const currentUser = c.get('currentUser');
     if (!currentUser) {
