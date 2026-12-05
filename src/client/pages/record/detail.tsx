@@ -93,10 +93,10 @@ export const RecordDetail = () => {
 				{ label: t('score'), value: data.record.score?.toString() ?? t('none') },
 				{ label: t('time'), value: data.record.time_ms ? toTimeDurationString(data.record.time_ms) : t('none') },
 			]} />
-			{currentUser && currentUser.id === 1 ? <FetchButton href={`/api/record/${id}/rejudge`} redirect='' text={t('record.rejudge')} onSuccess={() => {
+			{currentUser && currentUser.id === 1 ? <FetchButton href={`/api/record/${id}/rejudge`} redirect='' onSuccess={() => {
 				toast(t('operationSuccessful'), 'success');
 				loadws();
-			}} /> : null}
+			}}>{t('record.rejudge')}</FetchButton> : null}
 		</Card>}>
 			{data.record.detail && data.record.detail.length ? <Card>
 				<table>

@@ -119,7 +119,7 @@ export const DiscussionDetail = () => {
 				borderRadius: '10px',
 				display: 'flex',
 				justifyContent: 'space-between',
-				backgroundColor: 'lightgray',
+				backgroundColor: 'light-dark(lightgray, #333333)',
 				padding: '10px'
 			}}>
 				<div style={{ display: 'flex', gap: '10px' }}>

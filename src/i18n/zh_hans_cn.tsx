@@ -66,7 +66,11 @@ export default {
 		uid: '用户编号',
 		registeredAt: '注册时间',
 		followingCount: '关注数量',
-		followerCount: '粉丝数量'
+		followerCount: '粉丝数量',
+		introduction: {
+			name: '个人介绍',
+			loading: '个人介绍正在加载中……'
+		}
 	},
 	user: {
 		user: '用户',
@@ -444,5 +448,6 @@ export default {
 	appliedSuccessful: '应用成功',
 	createdSuccessful: '创建成功',
 	savedSuccessful: '保存成功',
+	savedFailed: '保存失败',
 	sendedSuccessful: '发送成功'
 } satisfies typeof en_us_translations;

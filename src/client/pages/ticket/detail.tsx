@@ -73,10 +73,10 @@ export const TicketDetail = () => {
 			{ label: t('createdAt'), value: <Time time={data.info.created_at} /> },
 			{ label: t('ticket.assignee'), value: data.info.assignee ? <User user={data.info.assignee} /> : t('none') }
 		]} />
-		{currentUser?.id === 1 || data.info.public && currentUser?.id === data.info.user.id ? <FetchButton href={`/api/ticket/${id}/public/${data.info.public ? 0 : 1}`} method='put' text={t(data.info.public ? 'setPrivate' : 'setPublic')} onSuccess={() => {
+		{currentUser?.id === 1 || data.info.public && currentUser?.id === data.info.user.id ? <FetchButton href={`/api/ticket/${id}/public/${data.info.public ? 0 : 1}`} method='put' onSuccess={() => {
 			toast(t('operationSuccessful'), 'success');
 			loadData();
-		}} /> : null}
+		}}>{t(data.info.public ? 'setPrivate' : 'setPublic')}</FetchButton> : null}
 	</Card>}>
 		<Card>
 			<div style={{ position: 'absolute', right: '10px', top: '10px', display: 'flex', gap: '10px' }}>
@@ -120,7 +120,7 @@ export const TicketDetail = () => {
 				borderRadius: '10px',
 				display: 'flex',
 				justifyContent: 'space-between',
-				backgroundColor: 'lightgray',
+				backgroundColor: 'light-dark(lightgray, #333333)',
 				padding: '10px'
 			}}>
 				<div style={{ display: 'flex', gap: '10px' }}>

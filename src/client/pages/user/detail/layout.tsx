@@ -28,7 +28,7 @@ export const UserDetailLayout: FC<PropsWithChildren<{}>> = ({ children }) => {
 		followerCount: number;
 	} | { result: null } | null>(null);
 	const [doingFollow, setDoingFollow] = useState(false);
-	const refresh = async () => setData(await (await fetch(`/api/user/detail/${id}`)).json());
+	const refresh = async () => setData(await (await fetch(`/api/user/${id}`)).json());
 	useEffect(() => {
 		if (id) {
 			refresh();

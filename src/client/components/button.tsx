@@ -1,4 +1,4 @@
-import type { FC } from "hono/jsx";
+import type { FC, PropsWithChildren } from "hono/jsx";
 import { enableEmailVerify, permissionSpeak } from "../../settings";
 import { t, tString } from "../i18n";
 import { useCurrentUser, useCurrentUserEmail } from "../utils/currentUser";
@@ -6,6 +6,7 @@ import { createConfirm } from "./dialog";
 import { navigate } from "@w3cj/ruta";
 import { A } from "./a";
 import type { JSX } from "hono/jsx/jsx-runtime";
+import { toast } from "./toast";
 
 const _SpeakButton: FC<{
 	type: 'button' | 'submit',
@@ -57,10 +58,50 @@ export const DeleteButton: FC<{ href: string, arg?: Record<string, string>, redi
 		onSuccess?.();
 	}
 }}>{t('delete')}</button>;
-export const FetchButton: FC<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, text: string | JSX.Element, onSuccess?: () => void }> = ({ href, method = 'post', arg, redirect = '', text, onSuccess }) => <button onClick={() => fetch(href, { method: method.toUpperCase(), body: arg ? JSON.stringify(arg) : '', headers: { 'Content-Type': 'application/json' } }).then(() => { navigate(redirect); onSuccess?.(); })}>{text}</button>;
-export const FetchLink: FC<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, text: string | JSX.Element, onSuccess?: () => void }> = ({ href, method = 'post', arg, redirect = '', text, onSuccess }) => <a href='javascript:void(0)' onClick={() => fetch(href, { method: method.toUpperCase(), body: arg ? JSON.stringify(arg) : '', headers: { 'Content-Type': 'application/json' } }).then(() => { navigate(redirect); onSuccess?.(); })}>{text}</a>;
-export const FetchJsonButton: FC<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, text: string | JSX.Element, onSuccess?: (data: any) => void }> = ({ href, method = 'post', arg, redirect = '', text, onSuccess }) => <button onClick={() => fetch(href, { method: method.toUpperCase(), body: arg ? JSON.stringify(arg) : '', headers: { 'Content-Type': 'application/json' } }).then(x => x.json()).then(x => { navigate(redirect); onSuccess?.(x); })}>{text}</button>;
-export const FetchJsonLink: FC<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, text: string | JSX.Element, onSuccess?: (data: any) => void }> = ({ href, method = 'post', arg, redirect = '', text, onSuccess }) => <a href='javascript:void(0)' onClick={() => fetch(href, { method: method.toUpperCase(), body: arg ? JSON.stringify(arg) : '', headers: { 'Content-Type': 'application/json' } }).then(x => x.json()).then(x => { navigate(redirect); onSuccess?.(x); })}>{text}</a>;
+export const _FetchButtonOrLink: FC<PropsWithChildren<{
+	href: string;
+	method?: 'get' | 'post' | 'put' | 'delete';
+	arg?: Object;
+	redirect?: string;
+	isButton?: boolean;
+} & ({
+	json?: false;
+	onSuccess?: () => void
+} | {
+	json: true;
+	onSuccess?: (data: any) => void
+})>> = ({ href, method = 'post', arg, redirect = '', children, onSuccess, json, isButton }) => {
+	const onClick = async () => {
+		const resp = await fetch(href, {
+			method: method.toUpperCase(),
+			body: arg ? JSON.stringify(typeof arg === 'function' ? arg() : arg) : '',
+			headers: { 'Content-Type': 'application/json' }
+		});
+		if (resp.ok) {
+			if (json) {
+				onSuccess?.(await resp.json());
+			} else {
+				onSuccess?.();
+			}
+			navigate(redirect);
+		} else {
+			try {
+				toast((await resp.json<{ success: false, message: string }>()).message, 'error');
+			} catch {
+				toast(t('error.somethingWentWrong'), 'error');
+			}
+		}
+	};
+	if (isButton) {
+		return <button onClick={onClick}>{children}</button>;
+	} else {
+		return <a href='javascript:void(0)' onClick={onClick}>{children}</a>
+	}
+};
+export const FetchButton: FC<PropsWithChildren<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, onSuccess?: () => void }>> = props => <_FetchButtonOrLink {...props} isButton />;
+export const FetchLink: FC<PropsWithChildren<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, onSuccess?: () => void }>> = props => <_FetchButtonOrLink {...props} />;
+export const FetchJsonButton: FC<PropsWithChildren<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, onSuccess?: (data: any) => void }>> = props => <_FetchButtonOrLink {...props} isButton json />;
+export const FetchJsonLink: FC<PropsWithChildren<{ href: string, method?: 'get' | 'post' | 'put' | 'delete', arg?: Object, redirect?: string, onSuccess?: (data: any) => void }>> = props => <_FetchButtonOrLink {...props} json />;
 export const DeleteLink: FC<{ href: string, arg?: Record<string, string>, redirect: string, onSuccess?: () => void }> = ({ href, arg, redirect, onSuccess }) => <a class='dangerousLink' href='javascript:void(0)' onClick={async () => {
 	if (await createConfirm(tString('deleteConfirm'))) {
 		const url = new URL(href, location.href);

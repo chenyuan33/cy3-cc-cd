@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS users (
     name_color_light TEXT NOT NULL DEFAULT '0066cc', 
     name_color_dark TEXT NOT NULL DEFAULT '66b2ff',
 	tag TEXT,
-	using_theme INTEGER
+	using_theme INTEGER,
+	introduction TEXT DEFAULT ""
 );
 CREATE TABLE IF NOT EXISTS user_follows (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -17,7 +17,7 @@ export const UserDetailDiscussion = () => {
 	const [data, setData] = useState<{ results: discussionBasicInfo[], total: number } | null>(null);
 	const reload = () => {
 		if (id) {
-			(async () => setData(await (await fetch(`/api/user/detail/${id}/discussion?page=${page}`)).json()))();
+			(async () => setData(await (await fetch(`/api/user/${id}/discussion?page=${page}`)).json()))();
 		}
 	};
 	useEffect(reload, [id, page]);

@@ -64,7 +64,11 @@ export default {
 		uid: 'User ID',
 		registeredAt: 'Registered at',
 		followingCount: 'Following Count',
-		followerCount: 'Follower Count'
+		followerCount: 'Follower Count',
+		introduction: {
+			name: 'Introduction',
+			loading: 'Introduction is loading...'
+		}
 	},
 	user: {
 		user: 'User',
@@ -442,5 +446,6 @@ export default {
 	appliedSuccessful: 'Applied successful',
 	createdSuccessful: 'Created successful',
 	savedSuccessful: 'Saved successful',
+	savedFailed: 'Saved failed',
 	sendedSuccessful: 'Sended successful'
 };

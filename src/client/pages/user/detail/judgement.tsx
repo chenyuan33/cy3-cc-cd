@@ -17,7 +17,7 @@ export const UserDetailJudgement = () => {
 	const [data, setData] = useState<{ results: judgementInfo[], total: number } | null>(null);
 	const reload = () => {
 		if (id) {
-			(async () => setData(await (await fetch(`/api/user/detail/${id}/judgement?page=${page}`)).json()))();
+			(async () => setData(await (await fetch(`/api/user/${id}/judgement?page=${page}`)).json()))();
 		}
 	};
 	useEffect(reload, [id, page]);

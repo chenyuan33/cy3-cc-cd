@@ -17,7 +17,7 @@ export const UserDetailFeed = () => {
 	const [data, setData] = useState<{ results: feedInfo[], total: number } | null>(null);
 	const reload = () => {
 		if (id) {
-			(async () => setData(await (await fetch(`/api/user/detail/${id}/feed?page=${page}`)).json()))();
+			(async () => setData(await (await fetch(`/api/user/${id}/feed?page=${page}`)).json()))();
 		}
 	};
 	useEffect(reload, [id, page]);

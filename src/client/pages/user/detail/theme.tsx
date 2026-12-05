@@ -17,7 +17,7 @@ export const UserDetailTheme = () => {
 	const [data, setData] = useState<{ results: themeInfo[], total: number } | null>(null);
 	const reload = () => {
 		if (id) {
-			(async () => setData(await (await fetch(`/api/user/detail/${id}/theme?page=${page}`)).json()))();
+			(async () => setData(await (await fetch(`/api/user/${id}/theme?page=${page}`)).json()))();
 		}
 	};
 	useEffect(reload, [id, page]);

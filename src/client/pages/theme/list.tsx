@@ -29,7 +29,7 @@ export const ThemeList = () => {
 		return <Card>
 			<h1>{t('theme.list')}</h1>
 			<button><a href='/theme/create'>{t('theme.create')}</a></button>
-			<FetchButton href='/api/theme/apply/0' redirect='' text={t('theme.reset')} />
+			<FetchButton href='/api/theme/apply/0' redirect=''>{t('theme.reset')}</FetchButton>
 			<p>{t('loading')}</p>
 		</Card>;
 	}
@@ -37,7 +37,7 @@ export const ThemeList = () => {
 	setTitle(tString('theme.list'));
 	return <Card>
 		<h1>{t('theme.list')}</h1>
-		<ThemeApplyLink themeId={0} text={t('theme.reset')} />
+		<ThemeApplyLink themeId={0}>{t('theme.reset')}</ThemeApplyLink>
 		&nbsp;
 		<A href='/theme/create'>{t('theme.create')}</A>
 		{data.results.length ? <ThemeListTable themes={data.results} reload={reload} /> : <p>{t('nothing')}</p>}

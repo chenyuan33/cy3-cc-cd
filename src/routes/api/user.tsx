@@ -84,7 +84,7 @@ app.get('/logout', c => {
 	c.header('Set-Cookie', 'session=; HttpOnly; Secure; SameSite=strict; Path=/; Max-Age=0');
 	return c.json({ success: true });
 });
-app.get('/detail/:id{\\d+}', async c => {
+app.get('/:id{\\d+}', async c => {
 	const id = parseInt(c.req.param('id') ?? ''), currentUser = c.get('currentUser');
 	if (!id) {
 		return c.json({ result: null });
@@ -101,7 +101,16 @@ app.get('/detail/:id{\\d+}', async c => {
 	}
 	return c.json({ result: null });
 });
-app.get('/detail/:id{\\d+}/feed', async c => {
+app.get('/:id{\\d+}/introduction', async c => {
+	const id = parseInt(c.req.param('id') ?? '');
+	if (!id) {
+		return c.json({ result: null });
+	}
+	return c.json({
+		result: (await c.env.db.prepare('SELECT introduction FROM users WHERE id = ?').bind(id).first())?.introduction
+	});
+});
+app.get('/:id{\\d+}/feed', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -115,7 +124,7 @@ app.get('/detail/:id{\\d+}/feed', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM feed WHERE uid = ? AND deleted = 0').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id{\\d+}/discussion', async c => {
+app.get('/:id{\\d+}/discussion', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -139,7 +148,7 @@ app.get('/detail/:id{\\d+}/discussion', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM discussion WHERE uid = ?').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id{\\d+}/theme', async c => {
+app.get('/:id{\\d+}/theme', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -167,7 +176,7 @@ app.get('/detail/:id{\\d+}/theme', async c => {
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM theme WHERE uid = ?').bind(id).first())?.total
 	});
 });
-app.get('/detail/:id{\\d+}/judgement', async c => {
+app.get('/:id{\\d+}/judgement', async c => {
 	const id = parseInt(c.req.param('id') ?? '');
 	if (!id) {
 		return c.json({ result: null });
@@ -204,6 +213,17 @@ app.get('/detail/:id{\\d+}/judgement', async c => {
 		}>()).results).map(({ payload, user, operator, ...data }) => ({ payload: JSON.parse(payload), user: JSON.parse(user), operator: JSON.parse(operator), ...data })),
 		total: (await c.env.db.prepare('SELECT COUNT(*) AS total FROM judgement WHERE uid = ?').bind(id).first())?.total
 	});
+});
+app.put('/introduction', async c => {
+	if (c.get('reqBody') === undefined) {
+		return c.json({ success: false, message: 'reqBody is undef' });
+	}
+	const currentUser = c.get('currentUser'), { introduction } = c.get('reqBody');
+	if (!currentUser) {
+		return loginRequired(c);
+	}
+	await c.env.db.prepare('UPDATE users SET introduction = ? WHERE id = ?').bind(introduction, currentUser.id).run();
+	return c.json({ success: true });
 });
 app.on(['post', 'delete'], '/:id{\\d+}/follow', async c => {
 	const id = parseInt(c.req.param('id')), currentUser = c.get('currentUser'), method = c.req.method.toLowerCase();
