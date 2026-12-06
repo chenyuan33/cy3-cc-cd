@@ -4,6 +4,7 @@ import userRoutes, { userInfoDatas } from './api/user';
 import problemRoutes from './api/problem';
 import feedRoutes from './api/feed';
 import discussionRoutes, { type discussionCategoriesType } from './api/discussion';
+import blogRoutes from './api/blog';
 import ticketRoutes from './api/ticket';
 import fileRoutes from './api/file';
 import themeRoutes from './api/theme';
@@ -83,6 +84,7 @@ app.route('/user', userRoutes);
 app.route('/problem', problemRoutes);
 app.route('/feed', feedRoutes);
 app.route('/discussion', discussionRoutes);
+app.route('/blog', blogRoutes);
 app.route('/ticket', ticketRoutes);
 app.route('/chat', chatRoutes);
 app.get('/judgement', async c => c.json((await c.env.db.prepare(`

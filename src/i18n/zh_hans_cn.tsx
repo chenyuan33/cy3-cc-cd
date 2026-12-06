@@ -202,6 +202,10 @@ export default {
 			academic: '学术',
 		}
 	},
+	blog: {
+		name: '博客',
+		post: '发布博客',
+	},
 	ticket: {
 		name: '工单',
 		post: {

@@ -200,6 +200,10 @@ export default {
 			academic: 'Academic',
 		}
 	},
+	blog: {
+		name: 'Blog',
+		post: 'Post Blog',
+	},
 	ticket: {
 		name: 'Tickets',
 		post: {

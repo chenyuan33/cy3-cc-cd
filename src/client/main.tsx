@@ -148,6 +148,10 @@ const routes = defineRoutes(route => [
 	route('/discussion/post', lazyPage(() => import('./pages/discussion/post').then(module => module.DiscussionPost))),
 	route('/discussion/:id{\\d+}', lazyPage(() => import('./pages/discussion/detail').then(module => module.DiscussionDetail))),
 	route('/discussion/reply/:id{\\d+}', lazyPage(() => import('./pages/discussion/replyRedirect').then(module => module.DiscussionReplyRedirect))),
+	route('/blog', lazyPage(() => import('./pages/blog/list').then(module => module.BlogList))),
+	route('/blog/post', lazyPage(() => import('./pages/blog/post').then(module => module.BlogPost))),
+	route('/blog/:id{\\d+}', lazyPage(() => import('./pages/blog/detail').then(module => module.BlogDetail))),
+	route('/blog/reply/:id{\\d+}', lazyPage(() => import('./pages/blog/replyRedirect').then(module => module.BlogReplyRedirect))),
 	route('/ticket', lazyPage(() => import('./pages/ticket/list').then(module => module.TicketList))),
 	route('/ticket/post', lazyPage(() => import('./pages/ticket/post').then(module => module.TicketPost))),
 	route('/ticket/:id{\\d+}', lazyPage(() => import('./pages/ticket/detail').then(module => module.TicketDetail))),
@@ -466,6 +470,10 @@ const Nav: FC<{}> = () => {
 		<p><A href='/discussion'>
 			<i class='fa-solid fa-comments'></i>
 			<span class='sidebarTitle'>{t('discussion.name')}</span>
+		</A></p>
+		<p><A href='/blog'>
+			<i class='fa-solid fa-blog'></i>
+			<span class='sidebarTitle'>{t('blog.name')}</span>
 		</A></p>
 		<p><A href='/ticket'>
 			<i class='fa-solid fa-ticket'></i>

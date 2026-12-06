@@ -91,6 +91,24 @@ CREATE TABLE IF NOT EXISTS discussion_reply (
     FOREIGN KEY (discussion_id) REFERENCES discussion(id),
     FOREIGN KEY (uid) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS blog (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    uid INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (uid) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS blog_reply (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    blog_id INTEGER NOT NULL,
+    parent_id INTEGER,
+    uid INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (blog_id) REFERENCES blog(id),
+    FOREIGN KEY (uid) REFERENCES users(id)
+);
 CREATE TABLE IF NOT EXISTS ticket (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     uid INTEGER NOT NULL,
@@ -191,6 +209,9 @@ CREATE INDEX IF NOT EXISTS idx_discussion_pin_created_at ON discussion(pin DESC,
 CREATE INDEX IF NOT EXISTS idx_discussion_uid_pin_created_at ON discussion(uid, pin DESC, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discussion_category_pin_created_at ON discussion(category, pin DESC, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_discussion_uid_category_pin_created_at ON discussion(uid, category, pin DESC, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_blog_reply ON blog_reply(blog_id);
+CREATE INDEX IF NOT EXISTS idx_blog_created_at ON blog(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_blog_uid_created_at ON blog(uid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ticket_created_at ON ticket(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ticket_uid_created_at ON ticket(uid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ticket_category_created_at ON ticket(category, created_at DESC);
