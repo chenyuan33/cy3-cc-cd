@@ -10,6 +10,30 @@ import { renderer } from './renderer';
 import { i18nMiddleware, type supportedLanguagesShortCodeType } from './i18n';
 import { getFileText } from './routes/api/file';
 const app = new Hono<AppEnv>();
+app.get('/sitemap.xml', async c => {
+	const { protocol, host } = new URL(c.req.url);
+	const selector = async (table: string, path: string) => [
+		path,
+		...(await c.env.db.prepare(`SELECT id FROM ${table}`).all<{ id: number }>()).results.flatMap(({ id }) => `${path}/${id}`)
+	];
+	return c.text(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${(await Promise.all([
+	'/',
+	selector('users', '/user'),
+	selector('problem', '/problem'),
+	selector('feed', '/feed'),
+	selector('discussion', '/discussion'),
+	selector('blog', '/blog'),
+	'/ide',
+	'/judgement',
+	selector('theme', '/theme'),
+	'/admin-list'
+])).flat().map(path => `	<url>
+		<loc>${protocol}//${host}${path}</loc>
+	</url>`).join('\n')}
+</urlset>`, 200, { 'Content-Type': 'application/xml' });
+});
 app.use(languageDetector({
 	supportedLanguages: ['en', 'en_us', 'zh', 'zh_cn', 'zh_hans', 'zh_hans_cn'],
 	fallbackLanguage: 'en',
