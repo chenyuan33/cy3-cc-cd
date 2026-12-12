@@ -150,12 +150,6 @@ const blockRules: {
 			}
 		},
 		{
-			test: (s, i) => /^[=\-]+$/.test(s[i + 1] ?? ''),
-			parse(s, i) {
-				return { node: { type: 'heading', level: s[i + 1] == '=' ? 1 : 2, children: parseInline(s[i]!) }, length: 2 };
-			}
-		},
-		{
 			test: (s, i) => /^([\+\*\-]|\d+\.) /.test(s[i] ?? ''),
 			parse(s, i) {
 				const _i = i, startString = s[i]!.split(' ')[0]!, items: BlockNode[][] = [];
@@ -188,6 +182,12 @@ const blockRules: {
 					now = s[++i];
 				}
 				return { node: { type: 'blockquote', children: parseBlock(children) }, length: i - _i + 1 };
+			}
+		},
+		{
+			test: (s, i) => /^[=\-]+$/.test(s[i + 1] ?? ''),
+			parse(s, i) {
+				return { node: { type: 'heading', level: s[i + 1]![0] === '=' ? 1 : 2, children: parseInline(s[i]!) }, length: 2 };
 			}
 		},
 		{
@@ -307,13 +307,17 @@ const renderInline = (node: inlineNode): JSX.Element => {
 				return <>{node.children.map(renderInline)}</>;
 			}
 		case 'image':
-			const srcurl = new URL(node.src, location.href), locurl = new URL(location.href);
-			if (locurl.protocol === srcurl.protocol && locurl.host === srcurl.host) {
-				return <img src={node.src} alt={node.alt} />;
-			} else if (['https:', 'http:'].includes(srcurl.protocol)) {
-				return <a href={node.src}>{node.alt || node.src}</a>;
-			} else {
-				return <>{node.alt}</>;
+			try {
+				const srcurl = new URL(node.src, location.href), locurl = new URL(location.href);
+				if (locurl.protocol === srcurl.protocol && locurl.host === srcurl.host) {
+					return <img src={node.src} alt={node.alt} />;
+				} else if (['https:', 'http:'].includes(srcurl.protocol)) {
+					return <a href={node.src}>{node.alt || node.src}</a>;
+				} else {
+					return <>{node.alt || node.src}</>;
+				}
+			} catch {
+				return <>{node.alt || node.src}</>;
 			}
 		case 'code':
 			return <code>{node.text}</code>;
