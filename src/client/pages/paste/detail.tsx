@@ -1,5 +1,5 @@
 import { useParams } from "@w3cj/ruta";
-import { Card } from "../../components/card";
+import { Card, CardHeader } from "../../components/card";
 import { t, tString } from "../../i18n";
 import { useCurrentUser } from "../../utils/currentUser";
 import { setTitle } from "../../utils/setTitle";
@@ -50,30 +50,17 @@ export const PasteDetail = () => {
 	}
 	setTitle(tString('paste.name'));
 	return <Card>
-		<div style={{
-			position: 'relative',
-			top: '-10px',
-			left: '-10px',
-			width: '100%',
-			borderRadius: '10px',
-			display: 'flex',
-			justifyContent: 'space-between',
-			backgroundColor: 'light-dark(lightgray, #333333)',
-			padding: '10px'
-		}}>
-			<div style={{ display: 'flex', gap: '10px' }}>
-				<h1 style={{ fontSize: 'medium', margin: 0 }}>{t('paste.name')}</h1>
-				<User user={data.info.user} />
-				<Time time={data.info.created_at} />
-			</div>
-			{currentUser && (currentUser.id === 1 || currentUser.id === data.info.user.id) && <div style={{ display: 'flex', gap: '10px' }}>
+		<CardHeader left={<div style={{ display: 'flex', gap: '10px' }}>
+			<h1 style={{ fontSize: 'medium', margin: 0 }}>{t('paste.name')}</h1>
+			<User user={data.info.user} />
+			<Time time={data.info.created_at} />
+		</div>} right={currentUser && (currentUser.id === 1 || currentUser.id === data.info.user.id) ? <div style={{ display: 'flex', gap: '10px' }}>
 				{editing ? <a href='javascript:void(0)' onClick={() => {
 					setValueMdEditor('content', data.info.content);
 					setEditing(false);
 				}}>{t('cancel')}</a> : <a href='javascript:void(0)' onClick={() => setEditing(true)}>{t('edit')}</a>}
 				<DeleteLink href={'/api/paste/' + id} redirect='/paste' />
-			</div>}
-		</div>
+			</div> : <></>} />
 		{editing ? <>
 			<FormMdEditor id='content' height='200px' initialCode={data.info.content} />
 			<button onClick={async () => {

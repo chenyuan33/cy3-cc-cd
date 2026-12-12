@@ -149,10 +149,7 @@ textarea {
 }
 
 .card {
-	padding: 10px;
-	margin: 10px 0;
-	border-radius: 10px;
-	background-color: light-dark(#ffffff26, #14141e99);
+	background-color: light-dark(#ffffff, #232323);
 }
 
 blockquote {
@@ -358,7 +355,6 @@ input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [t
 /* Frosted Glass */
 
 @container style(--use-frosted-glass: 1) {
-
 	nav,
 	header,
 	.card {
@@ -370,7 +366,6 @@ input:not([type="checkbox"], [type="color"], [type="hidden"], [type="image"], [t
 }
 
 @container style(--use-frosted-glass: 0) {
-
 	nav,
 	header,
 	.card {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "hono/jsx";
 import { PostButton } from "../../components/button";
-import { Card } from "../../components/card";
+import { Card, CardHeader } from "../../components/card";
 import { t, tString } from "../../i18n";
 import type { pasteBasicInfo } from "../../../routes/api/paste";
 import { setTitle } from "../../utils/setTitle";
@@ -55,23 +55,10 @@ export const PasteList = () => {
 		</Card>
 		{data ? <>
 			{data.paste.length ? data.paste.map(item => <Card key={'paste-item-' + item.id}>
-				<div style={{
-					position: 'relative',
-					top: '-10px',
-					left: '-10px',
-					width: '100%',
-					borderRadius: '10px',
-					display: 'flex',
-					justifyContent: 'space-between',
-					backgroundColor: 'light-dark(lightgray, #333333)',
-					padding: '10px'
-				}}>
-					<div style={{ display: 'flex', gap: '10px' }}>
-						<User user={item.user} />
-						<Time time={item.created_at} />
-					</div>
-					<A href={'/paste/' + item.id}><i class='fa-solid fa-arrow-up-right-from-square'></i></A>
-				</div>
+				<CardHeader left={<div style={{ display: 'flex', gap: '10px' }}>
+					<User user={item.user} />
+					<Time time={item.created_at} />
+				</div>} right={<A href={'/paste/' + item.id}><i class='fa-solid fa-arrow-up-right-from-square'></i></A>} />
 				<MdRender markdown={item.content} />
 			</Card>) : <Card style={{ display: 'flex', 'justify-content': 'center' }}><h2>{t('nothing')}</h2></Card>}
 			<Pages currentPage={page} totalPage={Math.ceil(data.total / perPage)} />

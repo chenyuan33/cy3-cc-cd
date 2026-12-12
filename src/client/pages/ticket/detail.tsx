@@ -1,5 +1,5 @@
 import { useParams } from "@w3cj/ruta";
-import { Card } from "../../components/card";
+import { Card, CardHeader } from "../../components/card";
 import { t, tString } from "../../i18n";
 import { useCurrentUser } from "../../utils/currentUser";
 import { setTitle } from "../../utils/setTitle";
@@ -112,52 +112,39 @@ export const TicketDetail = () => {
 			</Form>}
 		</Card>
 		{data.replies.length ? data.replies.map(({ id, parent, user, content, set_status, set_assignee, created_at }) => <Card key={'ticket-reply-' + id}>
-			<div style={{
-				position: 'relative',
-				top: '-10px',
-				left: '-10px',
-				width: '100%',
-				borderRadius: '10px',
-				display: 'flex',
-				justifyContent: 'space-between',
-				backgroundColor: 'light-dark(lightgray, #333333)',
-				padding: '10px'
-			}}>
-				<div style={{ display: 'flex', gap: '10px' }}>
-					<User user={user} />
-					<span>
-						<i class='fa-solid fa-clock'></i>
-						<Time time={created_at} />
-					</span>
-				</div>
-				<div style={{ display: 'flex', gap: '10px' }}>
-					<ReplyLink onClick={() => {
-						if (
-							replyingBlockquoteRef.current
-							&& repliesContentRef.current
-							&& replyFormParentIdRef.current
-						) {
-							const replyContent = repliesContentRef.current.get(id.toString());
-							if (replyContent) {
-								replyingBlockquoteRef.current.dataset.vis = '1';
-								setReplyingContent(replyContent.innerHTML);
-								replyFormParentIdRef.current.value = id.toString();
+			<CardHeader left={<div style={{ display: 'flex', gap: '10px' }}>
+				<User user={user} />
+				<span>
+					<i class='fa-solid fa-clock'></i>
+					<Time time={created_at} />
+				</span>
+			</div>} right={<div style={{ display: 'flex', gap: '10px' }}>
+				<ReplyLink onClick={() => {
+					if (
+						replyingBlockquoteRef.current
+						&& repliesContentRef.current
+						&& replyFormParentIdRef.current
+					) {
+						const replyContent = repliesContentRef.current.get(id.toString());
+						if (replyContent) {
+							replyingBlockquoteRef.current.dataset.vis = '1';
+							setReplyingContent(replyContent.innerHTML);
+							replyFormParentIdRef.current.value = id.toString();
+						}
+					}
+				}} />
+				{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
+					<a href='javascript:void(0)' onClick={() => {
+						if (repliesEditRef.current) {
+							const replyEdit = repliesEditRef.current.get(id.toString());
+							if (replyEdit) {
+								replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
 							}
 						}
-					}} />
-					{currentUser && (currentUser.id === 1 || currentUser.id === user.id) && <>
-						<a href='javascript:void(0)' onClick={() => {
-							if (repliesEditRef.current) {
-								const replyEdit = repliesEditRef.current.get(id.toString());
-								if (replyEdit) {
-									replyEdit.dataset.vis = (-(replyEdit.dataset.vis || -1)).toString();
-								}
-							}
-						}}>{t('edit')}</a>
-						<DeleteLink href='/api/ticket/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
-					</>}
-				</div>
-			</div>
+					}}>{t('edit')}</a>
+					<DeleteLink href='/api/ticket/reply/delete' arg={{ reply_id: id.toString() }} redirect='' onSuccess={loadData} />
+				</>}
+			</div>} />
 			{parent && (parent.id === null ? <blockquote>[{t('deleted')}]</blockquote> : <blockquote>
 				{t('reply')}&nbsp;{parent.id ? <A href={'/ticket/reply/' + parent.id}>{t('viewDetail')}</A> : <a href='#'>{t('viewDetail')}</a>}
 				<small style={{ color: 'gray' }}>
