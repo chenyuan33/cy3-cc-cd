@@ -249,16 +249,6 @@ tbody tr {
 	border-bottom: solid 1px gray;
 }
 
-[data-markdown] table {
-	border: solid 1px;
-	border-spacing: 0;
-}
-
-[data-markdown] th,
-[data-markdown] td {
-	border: solid 1px;
-}
-
 th,
 td {
 	padding: 5px;

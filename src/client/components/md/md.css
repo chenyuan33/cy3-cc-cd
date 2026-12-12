@@ -1,0 +1,13 @@
+[data-markdown] table {
+	border: solid 1px;
+	border-spacing: 0;
+}
+
+[data-markdown] th,
+[data-markdown] td {
+	border: solid 1px;
+}
+
+[data-markdown] li > p {
+	margin: 0;
+}
