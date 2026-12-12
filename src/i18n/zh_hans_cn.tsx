@@ -233,6 +233,10 @@ export default {
 		setStatus: '将工单状态设为',
 		setAssignee: '将工单处理者设为'
 	},
+	paste: {
+		name: '剪贴板',
+		post: '发布剪贴板',
+	},
 	ide: {
 		name: '在线 IDE',
 		noLanguageSupported: '没有任何可用的编程语言。'

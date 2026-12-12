@@ -139,6 +139,13 @@ CREATE TABLE IF NOT EXISTS ticket_reply (
     FOREIGN KEY (ticket_id) REFERENCES ticket(id),
     FOREIGN KEY (uid) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS paste (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    uid INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (uid) REFERENCES users(id)
+);
 CREATE TABLE IF NOT EXISTS checkin_texts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title_en TEXT, good_en TEXT, bad_en TEXT,
@@ -220,6 +227,7 @@ CREATE INDEX IF NOT EXISTS idx_ticket_status_created_at ON ticket(status, create
 CREATE INDEX IF NOT EXISTS idx_ticket_status_uid_created_at ON ticket(status, uid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ticket_status_category_created_at ON ticket(status, category, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ticket_status_uid_category_created_at ON ticket(status, uid, category, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_paste_uid_created_at ON paste(uid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_private_messages_sender_receiver_created_at ON private_messages (sender, receiver, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_private_messages_receiver_read ON private_messages(receiver, read);
 CREATE INDEX IF NOT EXISTS idx_judgement_type ON judgement (type);

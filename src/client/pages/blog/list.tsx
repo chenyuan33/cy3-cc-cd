@@ -45,7 +45,7 @@ export const BlogList = () => {
 	}
 	return <SidebarLayout sidebar={sidebar}>
 		{data.blog.length ? data.blog.map(item => <Card key={'blog-item-' + item.id}>
-			<A href={'/discussion/' + item.id}>{item.title}</A>
+			<A href={'/blog/' + item.id}>{item.title}</A>
 			<br />
 			<div style={{ display: 'flex', gap: '20px' }}>
 				<User user={item.user} />

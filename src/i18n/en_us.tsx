@@ -231,6 +231,10 @@ export default {
 		setStatus: 'Set ticket status to',
 		setAssignee: 'Set ticket assignee to'
 	},
+	paste: {
+		name: 'Paste',
+		post: 'Post Paste',
+	},
 	ide: {
 		name: 'Online IDE',
 		noLanguageSupported: 'There aren\'t any programming languages available.'

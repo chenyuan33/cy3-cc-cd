@@ -1,4 +1,7 @@
 import { Hono } from 'hono';
+import type { AppEnv, judgementType } from '../types';
+import { loginRequired } from './errorPages';
+import { getI18n } from '../i18n';
 import adminRoutes from './api/admin';
 import userRoutes, { userInfoDatas } from './api/user';
 import problemRoutes from './api/problem';
@@ -6,14 +9,12 @@ import feedRoutes from './api/feed';
 import discussionRoutes, { type discussionCategoriesType } from './api/discussion';
 import blogRoutes from './api/blog';
 import ticketRoutes from './api/ticket';
+import pasteRoutes from './api/paste';
 import fileRoutes from './api/file';
 import themeRoutes from './api/theme';
 import chatRoutes from './api/chat';
 import websocketRotues from './api/websocket';
 import recordRoutes from './api/record';
-import type { AppEnv, judgementType } from '../types';
-import { loginRequired } from './errorPages';
-import { getI18n } from '../i18n';
 
 const app = new Hono<AppEnv>();
 app.get('/home', async c => {
@@ -86,6 +87,7 @@ app.route('/feed', feedRoutes);
 app.route('/discussion', discussionRoutes);
 app.route('/blog', blogRoutes);
 app.route('/ticket', ticketRoutes);
+app.route('/paste', pasteRoutes);
 app.route('/chat', chatRoutes);
 app.get('/judgement', async c => c.json((await c.env.db.prepare(`
 	SELECT

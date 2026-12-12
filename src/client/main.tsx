@@ -156,6 +156,8 @@ const routes = defineRoutes(route => [
 	route('/ticket/post', lazyPage(() => import('./pages/ticket/post').then(module => module.TicketPost))),
 	route('/ticket/:id{\\d+}', lazyPage(() => import('./pages/ticket/detail').then(module => module.TicketDetail))),
 	route('/ticket/reply/:id{\\d+}', lazyPage(() => import('./pages/ticket/replyRedirect').then(module => module.TicketReplyRedirect))),
+	route('/paste', lazyPage(() => import('./pages/paste/list').then(module => module.PasteList))),
+	route('/paste/:id{\\d+}', lazyPage(() => import('./pages/paste/detail').then(module => module.PasteDetail))),
 	route('/ide', lazyPage(() => import('./pages/ide').then(module => module.IDE))),
 	route('/judgement', lazyPage(() => import('./pages/judgement').then(module => module.Judgement))),
 	route('/theme', lazyPage(() => import('./pages/theme/list').then(module => module.ThemeList))),
@@ -478,6 +480,10 @@ const Nav: FC<{}> = () => {
 		<p><A href='/ticket'>
 			<i class='fa-solid fa-ticket'></i>
 			<span class='sidebarTitle'>{t('ticket.name')}</span>
+		</A></p>
+		<p><A href='/paste'>
+			<i class='fa-solid fa-paste'></i>
+			<span class='sidebarTitle'>{t('paste.name')}</span>
 		</A></p>
 		<p><A href='/ide'>
 			<i class='fa-solid fa-code'></i>
